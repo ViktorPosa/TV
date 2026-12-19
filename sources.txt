@@ -5,3 +5,4 @@
 # A # jellel kezdodo sorok megjegyzesek.
 # Pelda:
 # Magyar | https://pelda.hu/magyar.m3u
+https://iptv-org.github.io/iptv/countries/hu.m3u
