@@ -2,7 +2,7 @@
 """Merge M3U playlists listed in sources.txt into hu-de-uk.m3u.
 Base channels (base.m3u) always stay; source entries follow their
 source lists (removed there = removed here). Ordering after every
-refresh: RTL/TV2 channels first, regional/music/small channels last."""
+refresh: RTL/TV2 channels first, music channels last, regional/small removed except Fehervar TV."""
 import re, sys, urllib.request, unicodedata
 
 def fetch(url):
@@ -24,13 +24,12 @@ def norm(s):
     return "".join(c for c in unicodedata.normalize("NFKD", s.lower())
                    if not unicodedata.combining(c))
 
-# regional / music / small no-name channels go to the end
-END_WORDS = [
-    # music
-    "muzsika", "slager", "zenebutik", "oxygen music", "musicplus",
-    "dance tv", "deluxe music", "radio",
+# music channels go to the end; regional / small no-name are dropped
+MUSIC_WORDS = ["muzsika", "slager", "zenebutik", "oxygen music",
+               "musicplus", "dance tv", "deluxe music", "radio"]
+DROP_WORDS = [
     # regional / local
-    "varosi", "tersegi", "regio", "telepaks", "fehervar", "bajai",
+    "varosi", "tersegi", "regio", "telepaks", "bajai",
     "berente", "csurgo", "gyongyosi", "hevizi", "kanizsa", "kapos",
     "karcag", "kecskemet", "kiskoros", "komaromi", "komlos", "makoi",
     "mezokovesdi", "oroszlanyi", "ozdi", "rakosmente", "solvadkerti",
@@ -52,7 +51,11 @@ def tier(ext):
     category = norm(m.group(1)) if m else ""
     if re.search(r"\brtl\b", name) or re.search(r"\btv2\b", name):
         return 0
-    if "music" in category or any(w in name for w in END_WORDS):
+    if "fehervar" in name:
+        return 2  # the one regional channel that stays, at the end
+    if any(w in name for w in DROP_WORDS):
+        return None  # regional / small no-name: remove from the list
+    if "music" in category or any(w in name for w in MUSIC_WORDS):
         return 2
     return 1
 
@@ -72,7 +75,10 @@ def main():
     try:
         for ext, stream in parse(open("base.m3u", encoding="utf-8").read()):
             if stream not in seen:
-                seen.add(stream); collected.append((tier(ext), ext, stream))
+                seen.add(stream)
+                t = tier(ext)
+                if t is not None:
+                    collected.append((t, ext, stream))
     except FileNotFoundError:
         pass
     for group, url in sources:
@@ -85,6 +91,8 @@ def main():
                 continue
             seen.add(stream)
             t = tier(ext)  # classify by original category/name first
+            if t is None:
+                continue
             # everything from sources.txt goes into its own group
             g = group or "Forrás"
             if 'group-title="' in ext:
@@ -98,7 +106,7 @@ def main():
         out += [ext, stream]
     with open("hu-de-uk.m3u", "w", encoding="utf-8") as f:
         f.write("\n".join(out) + "\n")
-    print(f"Wrote {len(seen)} channels")
+    print(f"Wrote {len(collected)} channels")
 
 if __name__ == "__main__":
     main()
