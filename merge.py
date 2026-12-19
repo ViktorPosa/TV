@@ -47,11 +47,12 @@ def main():
             if stream in seen:
                 continue
             seen.add(stream)
-            if group:
-                if 'group-title="' in ext:
-                    ext = re.sub(r'group-title="[^"]*"', f'group-title="{group}"', ext)
-                else:
-                    ext = ext.replace("#EXTINF:-1", f'#EXTINF:-1 group-title="{group}"', 1)
+            # everything from sources.txt goes into its own group
+            group = group or "Forrás"
+            if 'group-title="' in ext:
+                ext = re.sub(r'group-title="[^"]*"', f'group-title="{group}"', ext)
+            else:
+                ext = ext.replace("#EXTINF:-1", f'#EXTINF:-1 group-title="{group}"', 1)
             out += [ext, stream]
     with open("hu-de-uk.m3u", "w", encoding="utf-8") as f:
         f.write("\n".join(out) + "\n")
