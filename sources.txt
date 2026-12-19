@@ -1,0 +1,7 @@
+# Ide ird be soronkent azokat az M3U lista-URL-eket, amikbol a hu-de-uk.m3u epuljon.
+# Formatum: [Csoportnev |] URL
+# Ha csoportnevet adsz meg, minden csatorna abba a csoportba kerul.
+# Ha nem adsz meg, a forraslista sajat csoportjai maradnak.
+# A # jellel kezdodo sorok megjegyzesek.
+# Pelda:
+# Magyar | https://pelda.hu/magyar.m3u
